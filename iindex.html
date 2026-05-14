@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhoneMarket — Каталог телефонов</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #f0f2f5;
+            color: #1c1e21;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: white;
+            padding: 1.2rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            letter-spacing: 1px;
+            background: linear-gradient(90deg, #f7971e, #ffd200);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+        }
+
+        .cart-btn-header {
+            background: #f7971e;
+            border: none;
+            color: #1a1a2e;
+            padding: 0.7rem 1.5rem;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .cart-btn-header:hover {
+            background: #ffd200;
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(247, 151, 30, 0.5);
+        }
+
+        .cart-count-badge {
+            background: #1a1a2e;
+            color: #ffd200;
+            border-radius: 50%;
+            width: 26px;
+            height: 26px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+        }
+
+        /* ===== ФИЛЬТРЫ ===== */
+        .filters-container {
+            background: white;
+            padding: 1.5rem 2rem;
+            margin: 1.5rem auto;
+            max-width: 1200px;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.6rem 1.3rem;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.25s;
+            font-size: 0.95rem;
+        }
+
+        .filter-btn:hover {
+            border-color: #f7971e;
+            color: #f7971e;
+        }
+
+        .filter-btn.active {
+            background: #f7971e;
+            color: white;
+            border-color: #f7971e;
+            box-shadow: 0 4px 12px rgba(247, 151, 30, 0.4);
+        }
+
+        .sort-select {
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            border: 2px solid #e0e0e0;
+            font-size: 0.95rem;
+            cursor: pointer;
+            outline: none;
+            background: white;
+            transition: 0.25s;
+        }
+
+        .sort-select:focus {
+            border-color: #f7971e;
+        }
+
+        /* ===== КАТАЛОГ ===== */
+        .catalog {
+            max-width: 1200px;
+            margin: 0 auto 2rem;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .phone-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .phone-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 35px rgba(0,0,0,0.12);
+        }
+
+        .phone-card.hidden {
+            display: none;
+        }
+
+        .phone-image {
+            height: 200px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .brand-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(255,255,255,0.9);
+            color: #333;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .phone-info {
+            padding: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            flex: 1;
+        }
+
+        .phone-info h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .phone-specs {
+            color: #666;
+            font-size: 0.85rem;
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .phone-price {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #f7971e;
+            margin-top: auto;
+        }
+
+        .card-buttons {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.8rem;
+        }
+
+        .btn-quick-view {
+            flex: 1;
+            padding: 0.6rem;
+            border: 2px solid #1a1a2e;
+            background: transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .btn-quick-view:hover {
+            background: #1a1a2e;
+            color: white;
+        }
+
+        .btn-add-cart {
+            flex: 1;
+            padding: 0.6rem;
+            background: #f7971e;
+            color: #1a1a2e;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .btn-add-cart:hover {
+            background: #ffd200;
+        }
+
+        .btn-add-cart.in-cart {
+            background: #2ecc71;
+            color: white;
+            pointer-events: none;
+        }
+
+        /* ===== МОДАЛЬНОЕ ОКНО ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(4px);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 24px;
+            max-width: 500px;
+            width: 90%;
+            padding: 2rem;
+            position: relative;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(40px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #999;
+            transition: 0.2s;
+        }
+
+        .modal-close:hover {
+            color: #e74c3c;
+            transform: rotate(90deg);
+        }
+
+        .modal-image {
+            width: 100%;
+            height: 180px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 16px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+        }
+
+        .modal h2 { margin-bottom: 0.5rem; }
+        .modal .specs-list { color: #555; margin: 1rem 0; }
+
+        /* ===== КОРЗИНА (САЙДБАР) ===== */
+        .cart-sidebar {
+            position: fixed;
+            top: 0;
+            right: -420px;
+            width: 400px;
+            max-width: 90vw;
+            height: 100%;
+            background: white;
+            z-index: 300;
+            box-shadow: -5px 0 30px rgba(0,0,0,0.2);
+            transition: right 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-sidebar.open {
+            right: 0;
+        }
+
+        .cart-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1a1a2e;
+            color: white;
+            border-radius: 0 0 0 20px;
+        }
+
+        .cart-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+        }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .cart-item button {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 0.3rem 0.8rem;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .cart-footer {
+            padding: 1.5rem;
+            border-top: 2px solid #eee;
+            text-align: center;
+        }
+
+        .cart-total {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .overlay-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 250;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .overlay-bg.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        @media (max-width: 600px) {
+            .catalog { grid-template-columns: 1fr; }
+            .header { flex-direction: column; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header class="header">
+        <h1>📱 PhoneMarket</h1>
+        <button class="cart-btn-header" onclick="toggleCart()">
+            🛒 Корзина <span class="cart-count-badge" id="cartCount">0</span>
+        </button>
+    </header>
+
+    <!-- ФИЛЬТРЫ -->
+    <div class="filters-container">
+        <div class="filter-group" id="brandFilters">
+            <button class="filter-btn active" data-brand="all">Все</button>
+            <button class="filter-btn" data-brand="apple">🍎 Apple</button>
+            <button class="filter-btn" data-brand="samsung">⭐ Samsung</button>
+            <button class="filter-btn" data-brand="xiaomi">🔶 Xiaomi</button>
+        </div>
+        <select class="sort-select" id="sortSelect" onchange="sortPhones()">
+            <option value="default">По умолчанию</option>
+            <option value="price-asc">Цена: дешевле</option>
+            <option value="price-desc">Цена: дороже</option>
+        </select>
+    </div>
+
+    <!-- КАТАЛОГ -->
+    <div class="catalog" id="catalog"></div>
+
+    <!-- МОДАЛЬНОЕ ОКНО -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="modalContent">
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <div class="modal-image" id="modalImage">📱</div>
+            <h2 id="modalTitle"></h2>
+            <div class="specs-list" id="modalSpecs"></div>
+            <p style="font-size: 1.6rem; font-weight: 800; color: #f7971e;" id="modalPrice"></p>
+        </div>
+    </div>
+
+    <!-- ОВЕРЛЕЙ ДЛЯ КОРЗИНЫ -->
+    <div class="overlay-bg" id="overlayBg" onclick="toggleCart()"></div>
+
+    <!-- КОРЗИНА -->
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h2>🛒 Ваша корзина</h2>
+            <button class="cart-close" onclick="toggleCart()">✕</button>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <p style="color:#999; text-align:center; margin-top:2rem;">Корзина пуста</p>
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">Итого: <span id="cartTotal">0</span> ₽</div>
+            <button style="width:100%; padding:0.8rem; background:#2ecc71; border:none; border-radius:12px; color:white; font-weight:bold; cursor:pointer;" onclick="alert('Спасибо за заказ! 🎉')">Оформить заказ</button>
+        </div>
+    </div>
+
+    <script>
+        // База телефонов
+        const phones = [
+            { id: 1, brand: 'apple', name: 'iPhone 15 Pro', specs: 'A17 Pro, 8 ГБ ОЗУ, 256 ГБ', price: 124990, icon: '🍎' },
+            { id: 2, brand: 'apple', name: 'iPhone 15', specs: 'A16 Bionic, 6 ГБ ОЗУ, 128 ГБ', price: 89990, icon: '🍎' },
+            { id: 3, brand: 'apple', name: 'iPhone 14', specs: 'A15 Bionic, 6 ГБ ОЗУ, 128 ГБ', price: 74990, icon: '🍎' },
+            { id: 4, brand: 'samsung', name: 'Samsung Galaxy S24 Ultra', specs: 'Snapdragon 8 Gen 3, 12 ГБ, 512 ГБ', price: 119990, icon: '⭐' },
+            { id: 5, brand: 'samsung', name: 'Samsung Galaxy S23 FE', specs: 'Exynos 2200, 8 ГБ, 256 ГБ', price: 59990, icon: '⭐' },
+            { id: 6, brand: 'samsung', name: 'Samsung Galaxy A55', specs: 'Exynos 1480, 8 ГБ, 128 ГБ', price: 34990, icon: '⭐' },
+            { id: 7, brand: 'xiaomi', name: 'Xiaomi 14 Ultra', specs: 'Snapdragon 8 Gen 3, 16 ГБ, 512 ГБ', price: 109990, icon: '🔶' },
+            { id: 8, brand: 'xiaomi', name: 'Xiaomi Redmi Note 13 Pro', specs: 'Helio G99, 8 ГБ, 256 ГБ', price: 27990, icon: '🔶' },
+        ];
+
+        let cart = [];
+        let currentFilter = 'all';
+
+        // Рендер каталога
+        function renderCatalog(items) {
+            const catalog = document.getElementById('catalog');
+            catalog.innerHTML = items.map(phone => `
+                <div class="phone-card" data-brand="${phone.brand}">
+                    <div class="phone-image">
+                        <span>${phone.icon}</span>
+                        <span class="brand-badge">${phone.brand.toUpperCase()}</span>
+                    </div>
+                    <div class="phone-info">
+                        <h3>${phone.name}</h3>
+                        <div class="phone-specs">${phone.specs}</div>
+                        <div class="phone-price">${phone.price.toLocaleString()} ₽</div>
+                        <div class="card-buttons">
+                            <button class="btn-quick-view" onclick="openModal(${phone.id})">👁 Быстрый просмотр</button>
+                            <button class="btn-add-cart" id="cartBtn${phone.id}" onclick="addToCart(${phone.id})">
+                                ${cart.find(i => i.id === phone.id) ? '✓ В корзине' : '🛒 Купить'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Обновляем состояние кнопок "В корзине"
+            cart.forEach(item => {
+                const btn = document.getElementById('cartBtn' + item.id);
+                if (btn) {
+                    btn.textContent = '✓ В корзине';
+                    btn.classList.add('in-cart');
+                }
+            });
+        }
+
+        // Фильтрация
+        function applyFilter(brand) {
+            currentFilter = brand;
+            document.querySelectorAll('#brandFilters .filter-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.brand === brand);
+            });
+
+            const cards = document.querySelectorAll('.phone-card');
+            cards.forEach(card => {
+                if (brand === 'all' || card.dataset.brand === brand) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        // Сортировка
+        function sortPhones() {
+            const sortValue = document.getElementById('sortSelect').value;
+            const container = document.getElementById('catalog');
+            let cards = Array.from(container.querySelectorAll('.phone-card'));
+
+            // Фильтруем только видимые
+            const visibleCards = cards.filter(c => !c.classList.contains('hidden'));
+            const hiddenCards = cards.filter(c => c.classList.contains('hidden'));
+
+            visibleCards.sort((a, b) => {
+                const priceA = parseInt(a.querySelector('.phone-price').textContent.replace(/\D/g, ''));
+                const priceB = parseInt(b.querySelector('.phone-price').textContent.replace(/\D/g, ''));
+                if (sortValue === 'price-asc') return priceA - priceB;
+                if (sortValue === 'price-desc') return priceB - priceA;
+                return 0;
+            });
+
+            // Очищаем и добавляем в правильном порядке
+            container.innerHTML = '';
+            visibleCards.forEach(c => container.appendChild(c));
+            hiddenCards.forEach(c => container.appendChild(c));
+        }
+
+        // Модальное окно
+        function openModal(id) {
+            const phone = phones.find(p => p.id === id);
+            if (!phone) return;
+            document.getElementById('modalImage').textContent = phone.icon;
+            document.getElementById('modalTitle').textContent = phone.name;
+            document.getElementById('modalSpecs').textContent = phone.specs;
+            document.getElementById('modalPrice').textContent = phone.price.toLocaleString() + ' ₽';
+            document.getElementById('modalOverlay').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+        }
+
+        // Закрытие модалки по клику на оверлей
+        document.getElementById('modalOverlay').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // Закрытие по Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // Корзина
+        function addToCart(id) {
+            const phone = phones.find(p => p.id === id);
+            if (!phone) return;
+            if (cart.find(i => i.id === id)) return; // уже в корзине
+
+            cart.push({ ...phone });
+            updateCartUI();
+            renderCatalog(phones); // перерендер для обновления кнопок
+            applyFilter(currentFilter); // сохраняем фильтр
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(i => i.id !== id);
+            updateCartUI();
+            renderCatalog(phones);
+            applyFilter(currentFilter);
+        }
+
+        function updateCartUI() {
+            const cartItems = document.getElementById('cartItems');
+            const cartCount = document.getElementById('cartCount');
+            const cartTotal = document.getElementById('cartTotal');
+
+            cartCount.textContent = cart.length;
+
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p style="color:#999; text-align:center; margin-top:2rem;">Корзина пуста</p>';
+                cartTotal.textContent = '0';
+            } else {
+                cartItems.innerHTML = cart.map(item => `
+                    <div class="cart-item">
+                        <span>${item.icon} ${item.name}</span>
+                        <span>${item.price.toLocaleString()} ₽</span>
+                        <button onclick="removeFromCart(${item.id})">✕</button>
+                    </div>
+                `).join('');
+                const total = cart.reduce((sum, item) => sum + item.price, 0);
+                cartTotal.textContent = total.toLocaleString();
+            }
+        }
+
+        function toggleCart() {
+            document.getElementById('cartSidebar').classList.toggle('open');
+            document.getElementById('overlayBg').classList.toggle('active');
+        }
+
+        // Инициализация
+        document.querySelectorAll('#brandFilters .filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                applyFilter(btn.dataset.brand);
+            });
+        });
+
+        // Первый рендер
+        renderCatalog(phones);
+        updateCartUI();
+    </script>
+</body>
+</html>
